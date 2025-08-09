@@ -1,0 +1,17 @@
+# Credenciales y sesiones
+.env
+sessions/
+*.session*
+*.session-journal
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+
+# IDEs
+.vscode/
+.idea/
