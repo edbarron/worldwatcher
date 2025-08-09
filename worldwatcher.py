@@ -1,18 +1,10 @@
 """
-WorldWatcher - MVP
-Escucha grupos/canales de Telegram donde esté tu cuenta y reenvía mensajes
-íntegros (texto + media) que cumplan reglas simples a un chat destino.
-
-Reglas actuales:
-- KEYWORDS_ANY: OR (si alguna aparece, pasa).
-- KEYWORDS_NOT: NOT (si alguna aparece, se descarta).
-- MIN_LEN: largo mínimo del texto/caption.
-
-Evita loops (no escucha el destino). Si el forward nativo está bloqueado,
-descarga la media y la re-sube con la misma caption.
+WorldWatcher
 
 Requisitos:
-    pip install -r requirements.txt
+  pip install telethon>=1.40.0 python-dotenv>=1.0.1
+  Configura .env (API_ID, API_HASH, FORWARD_TO, CANALES, KEYWORDS, etc.)
+  
 """
 
 import os
@@ -20,23 +12,28 @@ import re
 import asyncio
 from dotenv import load_dotenv
 from telethon import TelegramClient, events
-from telethon.errors import ForwardForbiddenError
+from telethon.errors.rpcerrorlist import ChatForwardsRestrictedError
+from telethon.errors import RPCError
 from telethon.tl.types import MessageMediaWebPage
 
-# 1) Cargar variables del archivo .env
+# --------------------------
+# Cargar configuración (.env)
+# --------------------------
 load_dotenv()
 
 API_ID = int(os.getenv("API_ID", "0"))
 API_HASH = os.getenv("API_HASH", "")
 SESSION_NAME = os.getenv("SESSION_NAME", "ww_session")
-FORWARD_TO = os.getenv("FORWARD_TO")
+FORWARD_TO = os.getenv("FORWARD_TO", "").strip()  # @alias o ID numérico
 SOURCE_ALLOWLIST = [s.strip() for s in os.getenv("SOURCE_ALLOWLIST", "").split(",") if s.strip()]
 
 KW_ANY = [k.strip() for k in os.getenv("KEYWORDS_ANY", "").split(",") if k.strip()]
 KW_NOT = [k.strip() for k in os.getenv("KEYWORDS_NOT", "").split(",") if k.strip()]
 MIN_LEN = int(os.getenv("MIN_LEN", "0"))
 
-# Compilar expresiones regulares para las reglas
+# --------------------------
+# Reglas (regex)
+# --------------------------
 def _compile_rx(words):
     if not words:
         return None
@@ -55,7 +52,7 @@ def clean_text(t: str) -> str:
     return t.strip()
 
 def matches_rules(text: str) -> bool:
-    """Verifica si el texto cumple las reglas básicas."""
+    """MIN_LEN + NOT + ANY."""
     text = clean_text(text)
     if len(text) < MIN_LEN:
         return False
@@ -65,56 +62,97 @@ def matches_rules(text: str) -> bool:
         return False
     return True
 
+# --------------------------
+# Forward íntegro con fallback
+# --------------------------
 async def forward_full(dest_entity, msg):
     """
-    Forward nativo; si está bloqueado, descarga y re-sube media con caption.
-    Si no hay media, envía solo texto.
+    1) Forward nativo (preserva media/caption).
+    2) Si el canal restringe forwards -> fallback (re-subir media con caption).
+    3) Para otros RPCError, intenta fallback igualmente.
     """
     try:
         await msg.forward_to(dest_entity)
         return
-    except ForwardForbiddenError:
-        caption = clean_text(msg.message or "")
-        if msg.media and not isinstance(msg.media, MessageMediaWebPage):
-            data = await msg.download_media(bytes)
-            if data:
-                await msg.client.send_file(dest_entity, data, caption=caption or "")
-                return
-        if caption:
-            await msg.client.send_message(dest_entity, caption)
+    except ChatForwardsRestrictedError:
+        # Canal restringe forwards: caer a fallback
+        pass
+    except RPCError as e:
+        # Otros permisos/errores. Intentamos fallback también.
+        print("RPCError al forwardear; usando fallback:", e)
 
+    # Fallback: re-subir media o enviar solo texto
+    caption = clean_text(msg.message or "")
+    if msg.media and not isinstance(msg.media, MessageMediaWebPage):
+        data = await msg.download_media(bytes)  # descarga a memoria
+        if data:
+            await msg.client.send_file(dest_entity, data, caption=caption or "")
+            return
+    if caption:
+        await msg.client.send_message(dest_entity, caption)
+
+# --------------------------
+# Main
+# --------------------------
 async def main():
     if not API_ID or not API_HASH or not FORWARD_TO:
         raise SystemExit("Faltan API_ID, API_HASH o FORWARD_TO en .env")
 
+    # Guardar sesión en carpeta separada
     os.makedirs("sessions", exist_ok=True)
     session_path = os.path.join("sessions", SESSION_NAME)
 
     client = TelegramClient(session_path, API_ID, API_HASH)
     await client.start()
 
-    dest = await client.get_entity(FORWARD_TO)
+    # Resolver destino: @alias o ID numérico
+    dest_ref = FORWARD_TO
+    if dest_ref.startswith("@"):
+        ref = dest_ref  # username público
+    else:
+        # Si es numérico, castear a int
+        try:
+            ref = int(dest_ref)
+        except ValueError:
+            ref = dest_ref  # último intento por si viene como string/link
+
+    dest = await client.get_entity(ref)
     dest_id = dest.id
-    print(f"✓ WorldWatcher escuchando. Reenviando a: {getattr(dest, 'title', None) or getattr(dest, 'username', None) or dest_id}")
+    print("✓ WorldWatcher escuchando.")
+    print("  Reenviando a ->", getattr(dest, "title", None) or getattr(dest, "username", None) or dest_id, f"(ID: {dest_id})")
 
     @client.on(events.NewMessage)
     async def handler(ev):
-        if not (ev.is_group or ev.is_channel):
-            return
-        if ev.chat_id == dest_id:
-            return
+        try:
+            # Solo grupos/canales; evita loop (no procesar el destino)
+            if not (ev.is_group or ev.is_channel):
+                return
+            if ev.chat_id == dest_id:
+                return
 
-        chat = await ev.get_chat()
-        source_name = getattr(chat, "title", None) or getattr(chat, "username", None) or str(chat.id)
+            chat = await ev.get_chat()
+            source_name = getattr(chat, "title", None) or getattr(chat, "username", None) or str(chat.id)
 
-        if SOURCE_ALLOWLIST and source_name not in SOURCE_ALLOWLIST:
-            return
+            # Allowlist (por título o username)
+            if SOURCE_ALLOWLIST:
+                # Comparación flexible (case-insensitive)
+                src_lower = {source_name.lower()}
+                if getattr(chat, "username", None):
+                    src_lower.add(chat.username.lower())
+                allow_lower = {s.lower() for s in SOURCE_ALLOWLIST}
+                if not (src_lower & allow_lower):
+                    return
 
-        text = clean_text(ev.message.message or ev.message.raw_text or "")
-        if not matches_rules(text):
-            return
+            # Texto/caption a evaluar
+            text = clean_text(ev.message.message or ev.message.raw_text or "")
+            if not matches_rules(text):
+                return
 
-        await forward_full(dest, ev.message)
+            # Reenviar íntegro con fallback
+            await forward_full(dest, ev.message)
+
+        except Exception as e:
+            print("Error en handler:", e)
 
     print("Escuchando… (Ctrl+C para salir)")
     await client.run_until_disconnected()
