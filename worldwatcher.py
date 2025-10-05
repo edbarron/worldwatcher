@@ -1,5 +1,5 @@
 """
-WorldWatcher - MVP
+WorldWatcher - MVP (copia de seguridad)
 Escucha grupos/canales de Telegram donde esté tu cuenta y reenvía mensajes
 íntegros (texto + media) que cumplan reglas simples a un chat destino.
 

@@ -15,3 +15,5 @@ venv/
 # IDEs
 .vscode/
 .idea/
+
+ww_state.json

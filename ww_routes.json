@@ -1,0 +1,27 @@
+[
+  {
+    "name": "finz",
+    "to": "@Worldwatcher_Finz",
+    "any": ["BTC","ETH","BNB","Bitcoin","Ethereum","Binance","cripto","crypto","blockchain","DeFi","exchange","on-chain","dólar","dolar","dollar","USD","inflación","inflation","bolsa","stocks","petróleo","petroleo","oil","WTI","Brent","Fed","tasas","rates"],
+    "not": ["NATO","OTAN","BRICS","embajada","sanciones","tratado","parlamento","congreso","senado","elecciones","elections","guerra","war","ataque","strike","misil","missile","ejército","army","frontera","border","protesta","protest","Netanyahu","Putin","Xi","Trump","Biden","Knesset","Pentágono","Pentagon","terremoto","earthquake","huracán","hurricane","volcán","volcano","inundación","flood","tsunami","sismo","seísmo","erupción","eruption","tormenta","storm","ciclón","cyclone","incendio","wildfire","deslizamiento","landslide","NASA","ESA","SpaceX","IA","A.I","AI","inteligencia artificial","biotech","física","fisica","química","quimica","cuántica","quantum","telescopio","telescope","paper","estudio","study","investigación","research"],
+    "min_len": 0
+  },
+  {
+    "name": "pol",
+    "to": "@Worldwatcher_Pol",
+    "any": ["🇺🇸","🇨🇳","🇮🇱","🇺🇦","🇷🇺","🇾🇪","🇵🇸","🇮🇷","🇲🇽","🇻🇪","🇨🇴","🇧🇷","🇦🇷","NATO","OTAN","BRICS","sanciones","tratado","embajada","parlamento","congreso","senado","elecciones","elections","guerra","war","ataque","strike","misil","missile","ejército","army","frontera","border","protesta","protest","ministerio","presidente","congreso","canciller","diplomacia","resolución","resolution"],
+    "not": ["BTC","ETH","BNB","Bitcoin","Ethereum","Binance","cripto","crypto","blockchain","DeFi","exchange","on-chain","dólar","dolar","dollar","USD","inflación","inflation","bolsa","stocks","petróleo","petroleo","oil","WTI","Brent","Fed","tasas","rates","terremoto","earthquake","huracán","hurricane","volcán","volcano","inundación","flood","tsunami","sismo","seísmo","erupción","eruption","tormenta","storm","ciclón","cyclone","incendio","wildfire","deslizamiento","landslide","NASA","ESA","SpaceX","IA","A.I","AI","inteligencia artificial","biotech","física","fisica","química","quimica","cuántica","quantum","telescopio","telescope","paper","estudio","study","investigación","research"]
+  },
+  {
+    "name": "sci",
+    "to": "@Worldwatcher_Sci",
+    "any": ["NASA","ESA","SpaceX","IA","A.I","AI","inteligencia artificial","ciencia","física","fisica","biotech","biotecnología","química","quimica","cuántica","quantum","telescopio","telescope","paper","preprint","estudio","study","investigación","research","descubrimiento","discovery","ensayo clínico","clinical trial"],
+    "not": ["BTC","ETH","BNB","Bitcoin","Ethereum","Binance","cripto","crypto","blockchain","DeFi","exchange","on-chain","dólar","dolar","dollar","USD","inflación","inflation","bolsa","stocks","petróleo","petroleo","oil","WTI","Brent","Fed","tasas","rates","NATO","OTAN","BRICS","embajada","sanciones","tratado","parlamento","congreso","senado","elecciones","elections","guerra","war","ataque","strike","misil","missile","ejército","army","frontera","border","protesta","protest","terremoto","earthquake","huracán","hurricane","volcán","volcano","inundación","flood","tsunami","sismo","seísmo","erupción","eruption","tormenta","storm","ciclón","cyclone","incendio","wildfire","deslizamiento","landslide"]
+  },
+  {
+    "name": "nat",
+    "to": "@Worldwatcher_Nat",
+    "any": ["terremoto","earthquake","sismo","seísmo","réplica","aftershock","huracán","hurricane","tormenta","storm","ciclón","cyclone","volcán","volcano","erupción","eruption","inundación","flood","tsunami","ola de calor","heatwave","incendio forestal","wildfire","deslizamiento","landslide","alerta sísmica","earthquake alert"],
+    "not": ["BTC","ETH","BNB","Bitcoin","Ethereum","Binance","cripto","crypto","blockchain","DeFi","exchange","on-chain","dólar","dolar","dollar","USD","inflación","inflation","bolsa","stocks","petróleo","petroleo","oil","WTI","Brent","Fed","tasas","rates","NATO","OTAN","BRICS","embajada","sanciones","tratado","parlamento","congreso","senado","elecciones","elections","guerra","war","ataque","strike","misil","missile","ejército","army","frontera","border","protesta","protest","NASA","ESA","SpaceX","IA","A.I","AI","inteligencia artificial","biotech","física","fisica","química","quimica","cuántica","quantum","telescopio","telescope","paper","estudio","study","investigación","research"]
+  }
+]
