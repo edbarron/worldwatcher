@@ -261,16 +261,16 @@ async def daily_marker_task(client: TelegramClient, dest, tz: ZoneInfo) -> None:
             prev = state.get("current_date")
             if prev:
                 try:
-                    await client.send_message(dest, f"{EMO['cal']} Fin del día {prev} | Total: {daily_counts['messages']} mensajes")
+                    await client.send_message(dest, f"{EMO['cal']} Worldwatcher : Fin del día {prev} | Total: {daily_counts['messages']} mensajes")
                 except Exception as e:
-                    print(f"{EMO['warn']} No pude enviar Fin del día: {e}")
+                    print(f"{EMO['warn']} Worldwatcher : No pude enviar Fin del día: {e}")
             daily_counts["messages"] = 0
             state["current_date"] = today
             save_state(state)
             try:
-                await client.send_message(dest, f"{EMO['cal']} Inicio del día {today}")
+                await client.send_message(dest, f"{EMO['cal']} Worldwatcher : Inicio del día {today}")
             except Exception as e:
-                print(f"{EMO['warn']} No pude enviar Inicio del día: {e}")
+                print(f"{EMO['warn']} Worldwatcher: No pude enviar Inicio del día: {e}")
         await asyncio.sleep(60)
 
 async def heartbeat_task(client: TelegramClient, dest, tz: ZoneInfo) -> None:
